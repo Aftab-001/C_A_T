@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Computer_Ability_T</title>
+<style>
+body { margin:0; font-family:"Segoe UI",Arial,sans-serif; background:#f4f6f9; color:#222; }
+header {
+  background:#1976d2; color:#fff; padding:15px 30px; display:flex; justify-content:center; align-items:center;
+  position:relative; box-shadow:0 0 15px #1976d2aa;
+}
+#designer { position:absolute; left:30px; font-size:16px; font-weight:500; }
+header h1 { font-size:22px; margin:0; text-align:center; }
+#timer { position:absolute; right:30px; font-size:18px; font-weight:bold; }
+
+.container { max-width:900px; margin:30px auto; background:#fff; border-radius:12px; padding:25px; box-shadow:0 0 25px #1976d2aa; }
+.progress { height:10px; background:#eee; border-radius:5px; overflow:hidden; margin-bottom:20px; }
+.progress-bar { height:10px; background:#1976d2; width:0%; box-shadow:0 0 10px #1976d2; transition:width 0.3s ease; }
+.question-number { font-size:14px; color:#555; margin-bottom:8px; }
+.question { font-size:20px; font-weight:500; margin-bottom:18px; color:#111; }
+.options label { display:block; padding:12px; margin:10px 0; border:2px solid #1976d2; border-radius:6px; cursor:pointer; transition:all 0.2s ease; background:#f9f9f9; color:#222; }
+.options input { margin-right:10px; }
+.options label:hover { box-shadow:0 0 10px #1976d2; border-color:#1976d2; }
+.buttons { display:flex; justify-content:space-between; margin-top:25px; gap:10px; }
+button { padding:12px 25px; border:none; border-radius:6px; font-size:16px; cursor:pointer; color:#fff; transition:0.3s; }
+.btn-prev { background:#ff4081; box-shadow:0 0 15px #ff4081; }
+.btn-next { background:#1976d2; box-shadow:0 0 15px #1976d2; }
+.btn-reexam { background:#f57c00; box-shadow:0 0 15px #f57c00; }
+.btn-submit { background:#4CAF50; box-shadow:0 0 15px #4CAF50; width:100%; margin-top:20px; }
+button:hover { transform:scale(1.05); }
+.result { display:none; margin-top:25px; padding:20px; background:#e8f5e9; border:2px solid #4CAF50; border-radius:8px; text-align:center; font-size:20px; font-weight:bold; color:#2e7d32; box-shadow:0 0 20px #4CAF50aa; }
+.correct { background:#c8e6c9 !important; border-color:#2e7d32 !important; box-shadow:0 0 10px #2e7d32; }
+.wrong { background:#ffcdd2 !important; border-color:#f80000 !important; box-shadow:0 0 10px #c62828; }
+
+/* ----- Mobile Responsive Styling ----- */
+@media (max-width: 768px) {
+  header h1 { font-size: 18px; }
+  #designer { font-size: 14px; left: 15px; }
+  #timer { font-size: 16px; right: 15px; }
+
+  .container { margin:15px; padding:15px; }
+  .question { font-size:18px; }
+  .options label { font-size:15px; padding:10px; }
+  button { font-size:15px; padding:10px 18px; }
+  .btn-submit { font-size:16px; }
+  .result { font-size:18px; padding:15px; }
+}
+
+@media (max-width: 480px) {
+  header h1 { font-size: 16px; text-align:center; }
+  #designer { font-size: 12px; }
+  #timer { font-size: 14px; }
+
+  .container { margin:10px; padding:12px; }
+  .question { font-size:16px; }
+  .options label { font-size:14px; padding:8px; }
+  button { font-size:14px; padding:8px 15px; }
+  .btn-submit { font-size:15px; }
+  .result { font-size:16px; }
+}
+
+/* ----- Mobile Header Responsive Fix ----- */
+@media (max-width: 768px) {
+  header {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    text-align: center;
+    height: auto;
+    padding: 10px;
+  }
+  #designer, #timer {
+    position: static !important;
+    margin: 8px 0;
+    text-align: center;
+  }
+  header h1 {
+    font-size: 18px;
+    margin: 5px 0;
+    text-align: center;
+  }
+}
+</style>
+</head>
+<body>
+<header>
+  <div id="designer">Developed by Aftab</div>
+  <h1>Welcome,Khushi Pandey : Computer Ability Test </h1>
+  <div id="timer">Time: 0:00</div>
+</header>
+
+<div class="container">
+  <div class="progress"><div id="progressBar" class="progress-bar"></div></div>
+  <div id="quizContent"></div>
+  <div class="buttons">
+    <button class="btn-prev" id="prevBtn" onclick="prevQuestion()">Previous</button>
+    <button class="btn-reexam" id="reexamBtn" onclick="reExam()">Re-Exam</button>
+    <button class="btn-next" id="nextBtn" onclick="nextQuestion()">Next</button>
+  </div>
+  <button class="btn-submit" id="submitBtn" onclick="submitQuiz()">Submit Quiz</button>
+  <div id="result" class="result"></div>
+</div>
+
+<script>
+// --- Questions array ---
+const questions = [
+  {
+    "q": "CPU का पूर्ण रूप क्या है?",
+    "options": ["सेंट्रल प्रोसेसिंग यूनिट", "सेंट्रल प्रोग्राम यूनिट", "सेंट्रल प्रिंट यूनिट", "कम्प्यूट प्रोसेस यूनिट"],
+    "answer": "सेंट्रल प्रोसेसिंग यूनिट"
+  },
+  {
+    "q": "निम्नलिखित में से कौन एक इनपुट डिवाइस नहीं है?",
+    "options": ["कीबोर्ड", "माउस", "स्कैनर", "प्रिंटर"],
+    "answer": "प्रिंटर"
+  },
+  {
+    "q": "एक बाइट में कितने बिट्स होते हैं?",
+    "options": ["4", "16", "8", "12"],
+    "answer": "8"
+  },
+  {
+    "q": "RAM का पूर्ण रूप क्या है?",
+    "options": ["रीड एडजस्ट मेमोरी", "रैंडम एक्सेस मेमोरी", "रियल एडमिन मेमोरी", "रीड एनी मेमोरी"],
+    "answer": "रैंडम एक्सेस मेमोरी"
+  },
+  {
+    "q": "निम्नलिखित में से कौन एक सिस्टम सॉफ्टवेयर है?",
+    "options": ["एमएस वर्ड", "ऑपरेटिंग सिस्टम", "फोटोशॉप", "एमएस एक्सेल"],
+    "answer": "ऑपरेटिंग सिस्टम"
+  },
+  {
+    "q": "विंडोज ऑपरेटिंग सिस्टम में, 'Ctrl + Esc' शॉर्टकट का क्या कार्य है?",
+    "options": ["टास्क मैनेजर खोलना", "स्टार्ट मेनू खोलना", "डायलॉग बॉक्स खोलना", "फाइल रन करना"],
+    "answer": "स्टार्ट मेनू खोलना"
+  },
+  {
+    "q": "फाइलों और फोल्डरों को व्यवस्थित करने के लिए विंडोज में किस टूल का उपयोग किया जाता है?",
+    "options": ["कंट्रोल पैनल", "कमान्ड प्रॉम्प्ट", "रन विंडो", "विंडोज एक्सप्लोरर"],
+    "answer": "विंडोज एक्सप्लोरर"
+  },
+  {
+    "q": "'कट', 'कॉपी' और 'पेस्ट' के लिए क्रमशः कौन सी शॉर्टकट कुंजियों का उपयोग किया जाता है?",
+    "options": ["Ctrl + C, Ctrl + V, Ctrl + X", "Ctrl + A, Ctrl + B, Ctrl + C", "Ctrl + X, Ctrl+C, Ctrl+V", "Ctrl + S, Ctrl + P, Ctrl + O"],
+    "answer": "Ctrl + X, Ctrl+C, Ctrl+V"
+  },
+  {
+    "q": "किसी फाइल के नाम के बाद आने वाले .doc, .xls, .ppt को क्या कहा जाता है?",
+    "options": ["फाइल लोकेशन", "फाइल एक्सटेंशन", "फाइल पाथ", "फाइल टाइप नेम"],
+    "answer": "फाइल एक्सटेंशन"
+  },
+  {
+    "q": "टास्क मैनेजर (Task Manager) खोलने के लिए कौन सी शॉर्टकट कुंजी का उपयोग किया जाता है?",
+    "options": ["Ctrl + Esc", "Ctrl + Shift + Esc", "Ctrl + Alt + Del", "Shift + Alt + Esc"],
+    "answer": "Ctrl + Shift + Esc"
+  },
+  {
+    "q": "MS Word में, टेक्स्ट को बोल्ड करने के लिए किस शॉर्टकट कुंजी का उपयोग किया जाता है?",
+    "options": ["Ctrl + L", "Ctrl + B", "Ctrl + U", "Ctrl + K"],
+    "answer": "Ctrl + B"
+  },
+  {
+    "q": "MS Word में, नया दस्तावेज बनाने के लिए कौन सी शॉर्टकट कुंजी है?",
+    "options": ["Ctrl + S", "Ctrl + O", "Ctrl + N", "Ctrl + P"],
+    "answer": "Ctrl + N"
+  },
+  {
+    "q": "MS Word में, 'जस्टिफाई' (Justify) संरेखण के लिए कौन सी शॉर्टकट कुंजी है?",
+    "options": ["Ctrl + E", "Ctrl + R", "Ctrl + J", "Ctrl + L"],
+    "answer": "Ctrl + J"
+  },
+  {
+    "q": "MS Word में हेडर और फुटर' कहाँ होते हैं?",
+    "options": ["दस्तावेज के केंद्र में", "दस्तावेज के दोनों किनारों पर", "दस्तावेज के शीर्ष और तल पर", "दस्तावेज के अंत में"],
+    "answer": "दस्तावेज के शीर्ष और तल पर"
+  },
+  {
+    "q": "MS Word में 'मेल मर्ज' (Mail Merge) का उद्देश्य क्या है?",
+    "options": ["दस्तावेज़ को ज़ूम करने के लिए", "कई लोगों को एक ही दस्तावेज भेजना", "टेबल बनाने के लिए", "टेक्स्ट को कॉपी करने के लिए"],
+    "answer": "कई लोगों को एक ही दस्तावेज भेजना"
+  },
+  {
+    "q": "MS Excel में, फॉर्मूला हमेशा किस चिह्न से शुरू होता है?",
+    "options": ["+", "-", "*", "="],
+    "answer": "="
+  },
+  {
+    "q": "MS Excel में, SUM (फंक्शन) का उपयोग किसलिए किया जाता है?",
+    "options": ["डेटा मिटाने के लिए", "मानों का औसत निकालने के लिए", "मानों का योग करने के लिए", "अधिकतम मान निकालने के लिए"],
+    "answer": "मानों का योग करने के लिए"
+  },
+  {
+    "q": "MS Excel में, डेटा को आरोही या अवरोही क्रम में व्यवस्थित करने के लिए किस सुविधा का उपयोग किया जाता है?",
+    "options": ["फॉर्मेट", "सॉर्ट", "फिल्टर", "मर्ज"],
+    "answer": "सॉर्ट"
+  },
+  {
+    "q": "Excel में, Ctrl + Shift + L शॉर्टकट का क्या उपयोग है?",
+    "options": ["डेटा कॉपी करने के लिए", "डेटा पेस्ट करने के लिए", "डेटा को फिल्टर करना", "डेटा हटाने के लिए"],
+    "answer": "डेटा को फिल्टर करना"
+  },
+  {
+    "q": "MS Excel में, डेटा को ग्राफिक रूप से दर्शाने के लिए किसका उपयोग किया जाता है?",
+    "options": ["टेबल", "चार्ट", "फिल्टर", "फॉर्मेट"],
+    "answer": "चार्ट"
+  },
+  {
+    "q": "MS PowerPoint में, एक नई स्लाइड जोड़ने के लिए कौन सी शॉर्टकट कुंजी है?",
+    "options": ["Ctrl + A", "Ctrl + M", "Ctrl + D", "Ctrl + N"],
+    "answer": "Ctrl + M"
+  },
+  {
+    "q": "पावरपॉइंट में स्लाइड शो शुरू करने के लिए कौन सी कुंजी का उपयोग किया जाता है?",
+    "options": ["F2", "F10", "F5", "F8"],
+    "answer": "F5"
+  },
+  {
+    "q": "पावरपॉइंट में एक स्लाइड से दूसरी स्लाइड में जाने पर होने वाले प्रभाव को क्या कहते हैं?",
+    "options": ["एनिमेशन", "डिजाइन", "ट्रांजिशन", "फॉर्मेटिंग"],
+    "answer": "ट्रांजिशन"
+  },
+  {
+    "q": "MS PowerPoint में, स्लाइड का व्यक्तिगत रूप क्या कहलाता है?",
+    "options": ["थीम", "डिज़ाइन", "लेआउट", "टेम्पलेट"],
+    "answer": "लेआउट"
+  },
+  {
+    "q": "पावरपॉइंट में 'डुप्लिकेट स्लाइड' बनाने के लिए कौन सी शॉर्टकट कुंजी है?",
+    "options": ["Ctrl + C", "Ctrl + D", "Ctrl + M", "Ctrl + N"],
+    "answer": "Ctrl + D"
+  },
+  {
+    "q": "URL का पूर्ण रूप क्या है?",
+    "options": ["यूनिफॉर्म रिसोर्स लोकेटर", "यूनिवर्सल रिकॉर्ड लिंक", "यूनिफॉर्म रेस लिंक", "यूनिक रिसोर्स लाइन"],
+    "answer": "यूनिफॉर्म रिसोर्स लोकेटर"
+  },
+  {
+    "q": "‘वर्ल्ड वाइड वेब’ (WWW) का आविष्कार किसने किया?",
+    "options": ["चार्ल्स बैबेज", "बिल गेट्स", "टिम बर्नर्स-ली", "डेनीस रिची"],
+    "answer": "टिम बर्नर्स-ली"
+  },
+  {
+    "q": "निम्नलिखित में से कौन एक सर्च इंजन नहीं है?",
+    "options": ["Google", "Firefox", "Bing", "Yahoo"],
+    "answer": "Firefox"
+  },
+  {
+    "q": "ईमेल में 'CC' का पूर्ण रूप क्या है?",
+    "options": ["कार्बन कॉपी", "कमांड कनेक्शन", "कंसोल सेंटर", "कॉपी कंटेंट"],
+    "answer": "कार्बन कॉपी"
+  },
+  {
+    "q": "छोटे भौगोलिक क्षेत्र में कंप्यूटरों के नेटवर्क को क्या कहते हैं?",
+    "options": ["WAN", "MAN", "LAN", "PAN"],
+    "answer": "LAN"
+  },
+  {
+    "q": "‘वायरस’ कंप्यूटर में कैसे प्रवेश करता है?",
+    "options": ["गेम खेलने से", "अज्ञात स्रोतों से डाउनलोड की गई फाइलों के माध्यम से", "कीबोर्ड बदलने से", "मॉनिटर बदलने से"],
+    "answer": "अज्ञात स्रोतों से डाउनलोड की गई फाइलों के माध्यम से"
+  },
+  {
+    "q": "धोखाधड़ी वाले ईमेल के माध्यम से व्यक्तिगत जानकारी चुराना क्या कहलाता है?",
+    "options": ["स्पैमिंग", "फिशिंग", "हैकिंग", "ब्राउज़िंग"],
+    "answer": "फिशिंग"
+  },
+  {
+    "q": "डेटा को स्थायी रूप से संग्रहीत करने के लिए किस स्टोरेज डिवाइस का उपयोग किया जाता है?",
+    "options": ["RAM", "हार्ड डिस्क ड्राइव (HDD)", "कैश मेमोरी", "रजिस्टर्स"],
+    "answer": "हार्ड डिस्क ड्राइव (HDD)"
+  },
+  {
+    "q": "कंप्यूटर का 'मस्तिष्क' किसे कहा जाता है?",
+    "options": ["मॉनिटर", "माउस", "कीबोर्ड", "CPU"],
+    "answer": "CPU"
+  },
+  {
+    "q": "प्रिंटर का उपयोग किसलिए किया जाता है?",
+    "options": ["सॉफ्ट कॉपी हटाने के लिए", "डिजिटल डेटा की हार्ड कॉपी बनाने के लिए", "मॉनिटर की चमक बढ़ाने के लिए", "इंटरनेट स्पीड बढ़ाने के लिए"],
+    "answer": "डिजिटल डेटा की हार्ड कॉपी बनाने के लिए"
+  },
+  {
+    "q": "MS Word में 'Undo' के लिए कौन सी शॉर्टकट कुंजी है?",
+    "options": ["Ctrl + Y", "Ctrl + X", "Ctrl + Z", "Ctrl + U"],
+    "answer": "Ctrl + Z"
+  },
+  {
+    "q": "MS Excel में IF फंक्शन का उपयोग किसलिए किया जाता है?",
+    "options": ["कई शीट जोड़ने के लिए", "डेटा हटाने के लिए", "एक शर्त की जाँच करने के लिए", "चार्ट बनाने के लिए"],
+    "answer": "एक शर्त की जाँच करने के लिए"
+  },
+  {
+    "q": "Powerpoint में, 'एनीमेशन' (Animation) का उपयोग किस पर होता है?",
+    "options": ["स्लाइड्स पर", "थीम्स पर", "ऑब्जेक्ट्स पर", "टेम्पलेट्स पर"],
+    "answer": "ऑब्जेक्ट्स पर"
+  },
+  {
+    "q": "निम्नलिखित में से कौन एक ओपन-सोर्स ऑपरेटिंग सिस्टम है?",
+    "options": ["Windows", "MacOS", "Linux", "ChromeOS"],
+    "answer": "Linux"
+  },
+  {
+    "q": "Ctrl +P शॉर्टकट कुंजी का उपयोग किसलिए किया जाता है?",
+    "options": ["पेस्ट करने के लिए", "प्रिंट करने के लिए", "पॉज़ करने के लिए", "प्रीव्यू खोलने के लिए"],
+    "answer": "प्रिंट करने के लिए"
+  },
+  {
+    "q": "सबसे बड़ी डेटा स्टोरेज इकाई कौन सी है?",
+    "options": ["किलोबाइट", "मेगाबाइट", "गिगाबाइट", "टेराबाइट (TB)"],
+    "answer": "टेराबाइट (TB)"
+  },
+  {
+    "q": "कंप्यूटर की प्राथमिक मेमोरी कौन सी है?",
+    "options": ["कैश मेमोरी", "हार्ड डिस्क", "RAM और ROM", "SSD"],
+    "answer": "RAM और ROM"
+  },
+  {
+    "q": "ROM में संग्रहीत डेटा को क्या कहते हैं?",
+    "options": ["वोलेटाइल", "नॉन-वोलेटाइल (Non-Volatile)", "टेम्पोररी", "डायनामिक"],
+    "answer": "नॉन-वोलेटाइल (Non-Volatile)"
+  },
+  {
+    "q": "कैश मेमोरी (Cache Memory) क्या होती है?",
+    "options": ["एक सस्ती मेमोरी", "एक बाहरी मेमोरी", "एक बहुत बड़ी मेमोरी", "एक बहुत ही तेज मेमोरी"],
+    "answer": "एक बहुत ही तेज मेमोरी"
+  },
+  {
+    "q": "'सॉलिड स्टेट ड्राइव' (SSD) क्या है?",
+    "options": ["एक इनपुट डिवाइस", "एक अस्थायी मेमोरी", "एक स्थायी स्टोरेज डिवाइस", "एक आउटपुट डिवाइस"],
+    "answer": "एक स्थायी स्टोरेज डिवाइस"
+  },
+  {
+    "q": "HTTP का पूर्ण रूप क्या है?",
+    "options": ["हाइपर टेक्स्ट टेस्ट प्रोग्राम", "हाई ट्रांसफर टेक्स्ट प्रोटोकॉल", "हाइपर टेक्स्ट ट्रांसफर प्रोटोकॉल", "हाई टेक्निकल ट्रांसफर प्रोसेस"],
+    "answer": "हाइपर टेक्स्ट ट्रांसफर प्रोटोकॉल"
+  },
+  {
+    "q": "कंप्यूटर की पांचवीं पीढ़ी किस तकनीक पर आधारित है?",
+    "options": ["वेक्यूम ट्यूब", "ट्रांजिस्टर", "LSI", "आर्टिफिशियल इंटेलिजेंस"],
+    "answer": "आर्टिफिशियल इंटेलिजेंस"
+  },
+  {
+    "q": "कंप्यूटर में डेटा को किस रूप में संग्रहीत किया जाता है?",
+    "options": ["डेसिमल", "बाइनरी", "ऑक्टल", "हेक्साडेसिमल"],
+    "answer": "बाइनरी"
+  },
+  {
+    "q": "कंट्रोल पैनल (Control Panel) का उपयोग किसलिए किया जाता है?",
+    "options": ["फाइल हटाने के लिए", "गेम खेलने के लिए", "सिस्टम सेटिंग्स को बदलने के लिए", "एप्लिकेशन इंस्टॉल करने के लिए"],
+    "answer": "सिस्टम सेटिंग्स को बदलने के लिए"
+  },
+  {
+    "q": "एक वेब ब्राउजर क्या है?",
+    "options": ["एक हार्डवेयर डिवाइस", "एक सॉफ्टवेयर प्रोग्राम जो वब पेजों को प्रदर्शित करता है", "एक ऑपरेटिंग सिस्टम", "एक प्रोग्रामिंग लैंग्वेज"],
+    "answer": "एक सॉफ्टवेयर प्रोग्राम जो वब पेजों को प्रदर्शित करता है"
+  }
+
+];
+
+let currentQuestion = 0;
+let timer = 0;
+let timerInterval = null;
+let userAnswers = Array(questions.length).fill(null);
+let isSubmitted = false;
+
+const quizContent = document.getElementById("quizContent");
+const progressBar = document.getElementById("progressBar");
+const resultDiv = document.getElementById("result");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+
+function loadQuestion(){
+    const item = questions[currentQuestion];
+    quizContent.innerHTML=`
+    <div class="question-number">${currentQuestion+1} of ${questions.length}</div>
+    <div class="question">${item.q}</div>
+    <div class="options">
+    ${item.options.map(opt=>`
+    <label>
+    <input type="radio" name="q${currentQuestion}" value="${opt}" ${userAnswers[currentQuestion]===opt?"checked":""} ${isSubmitted?"disabled":""}>
+    ${opt}
+    </label>`).join("")}
+    </div>`;
+    updateProgress();
+    updateButtons();
+
+    if(!isSubmitted){
+        const optionsInputs = document.querySelectorAll(`input[name="q${currentQuestion}"]`);
+        optionsInputs.forEach(input=>{
+            input.addEventListener("change",()=>{ userAnswers[currentQuestion]=input.value; });
+        });
+    } else {
+        const optionsInputs = document.querySelectorAll(`input[name="q${currentQuestion}"]`);
+        optionsInputs.forEach(input=>{
+            if(input.value === item.answer){
+                input.parentElement.classList.add("correct");
+            }
+            if(userAnswers[currentQuestion] === input.value && input.value !== item.answer){
+                input.parentElement.classList.add("wrong");
+            }
+            input.disabled = true;
+        });
+    }
+}
+
+function nextQuestion(){ if(currentQuestion<questions.length-1){currentQuestion++; loadQuestion();} }
+function prevQuestion(){ if(currentQuestion>0){currentQuestion--; loadQuestion();} }
+function updateProgress(){ progressBar.style.width=((currentQuestion+1)/questions.length)*100+"%"; }
+function updateButtons(){ prevBtn.disabled=currentQuestion===0; nextBtn.disabled=currentQuestion===questions.length-1; prevBtn.style.opacity=prevBtn.disabled?0.5:1; nextBtn.style.opacity=nextBtn.disabled?0.5:1; }
+
+function submitQuiz(){
+    isSubmitted = true;
+    clearInterval(timerInterval);
+
+    questions.forEach((item,index)=>{
+        const options = document.querySelectorAll(`input[name="q${index}"]`);
+        options.forEach(opt=>{
+            if(opt.value === item.answer){
+                opt.parentElement.classList.add("correct");
+            }
+            if(opt.checked && opt.value !== item.answer){
+                opt.parentElement.classList.add("wrong");
+            }
+            opt.disabled = true;
+        });
+    });
+
+    resultDiv.style.display = "block";
+    let score = userAnswers.reduce((acc,ans,idx)=> ans===questions[idx].answer?acc+1:acc ,0);
+
+    let minutes = Math.floor(timer / 60);
+    let seconds = timer % 60;
+    let timeTaken = `${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
+
+    resultDiv.textContent = `⭐Congrats for ${score}/${questions.length} | Time Taken: ${timeTaken}`;
+}
+
+function reExam(){
+    isSubmitted = false;
+    userAnswers.fill(null);
+    currentQuestion = 0;
+    timer = 0;           
+    resultDiv.style.display = "none";
+    loadQuestion();
+    startTimer();
+
+    document.querySelectorAll(".correct, .wrong").forEach(el=>{
+        el.classList.remove("correct","wrong");
+    });
+
+    const allInputs = document.querySelectorAll("input[type='radio']");
+    allInputs.forEach(inp=>inp.disabled=false);
+}
+
+function startTimer(){
+    const timerDisplay = document.getElementById("timer");
+    clearInterval(timerInterval);
+    timerInterval = setInterval(()=>{
+        timer++;
+        let minutes = Math.floor(timer / 60);
+        let seconds = timer % 60;
+        timerDisplay.textContent = `Time: ${minutes}:${seconds<10?"0":""}${seconds}`;
+    }, 1000);
+}
+
+loadQuestion();
+startTimer();
+</script>
+</body>
+</html>
